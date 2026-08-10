@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    name: macOS build
+    runs-on: macos-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build without code signing
+        run: >-
+          xcodebuild
+          -project MailPilotV2.xcodeproj
+          -scheme "MailPilotV2 macOS"
+          -configuration Debug
+          -destination "platform=macOS"
+          -derivedDataPath "$RUNNER_TEMP/MailPilotV2-DerivedData"
+          CODE_SIGNING_ALLOWED=NO
+          build
+
